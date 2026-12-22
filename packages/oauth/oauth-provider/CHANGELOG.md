@@ -1,5 +1,13 @@
 # @atproto/oauth-provider
 
+## 0.30.2
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @atproto/lex-document@0.2.3
+  - @atproto/lex-resolver@0.4.17
+
 ## 0.30.1
 
 ### Patch Changes

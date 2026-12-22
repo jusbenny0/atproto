@@ -1,5 +1,13 @@
 # @atproto/sync
 
+## 0.4.40
+
+### Patch Changes
+
+- Updated dependencies [[`994e3a2`](https://github.com/bluesky-social/atproto/commit/994e3a26e833b577a173b72ab6a3ddac0c9a7ba0)]:
+  - @atproto/lex-schema@0.4.3
+  - @atproto/xrpc-server@0.13.25
+
 ## 0.4.39
 
 ### Patch Changes

@@ -1,5 +1,36 @@
 # @atproto/bsky
 
+## 0.7.0
+
+### Minor Changes
+
+- [#6209](https://github.com/bluesky-social/atproto/pull/6209) [`869ab2f`](https://github.com/bluesky-social/atproto/commit/869ab2fb954abd7a5b37b87c70820e5525a7a0fa) Thanks [@rafaeleyng](https://github.com/rafaeleyng)! - Make auth configurable and remove Entryway session auth.
+  
+  - `BSKY_AUTH_DISABLE_ANONYMOUS=true` rejects requests without a bearer token on optional-auth routes.
+  - `BSKY_AUTH_DISABLE_SERVICE=true` rejects service JWTs on standard-auth routes. The mod service's service JWTs are still accepted.
+  - Both default to `false`.
+  - Remove Entryway session auth, `BSKY_ENTRYWAY_JWT_PUBLIC_KEY_HEX`, and its logs. It is handled fully on BSG now.
+  - Rename the service JWT label of the `auth.verifier.requests` metric from `standard` to `service`.
+
+- [#6212](https://github.com/bluesky-social/atproto/pull/6212) [`3cacbcf`](https://github.com/bluesky-social/atproto/commit/3cacbcf2f13de246d727586d9dd5f89976b14e0c) Thanks [@rafaeleyng](https://github.com/rafaeleyng)! - Remove the temporary internal profile and post endpoints used during the POST migration.
+
+- [#6211](https://github.com/bluesky-social/atproto/pull/6211) [`1548314`](https://github.com/bluesky-social/atproto/commit/15483147432793c93253c58397813f75c6d41a08) Thanks [@rafaeleyng](https://github.com/rafaeleyng)! - Convert `internal.bsky.actor.getProfiles` and `internal.bsky.feed.getPosts` to POST with `moderationOptions` instead of top-level moderation flags. Keep the temporary V2 endpoints available while Chat moves back to the original NSIDs.
+
+### Patch Changes
+
+- [#6201](https://github.com/bluesky-social/atproto/pull/6201) [`c359beb`](https://github.com/bluesky-social/atproto/commit/c359beb45a1565b88ccae524c5ba6215e45d2bff) Thanks [@rafaeleyng](https://github.com/rafaeleyng)! - Store the labels of every labeler the local dataplane indexed, from each one's `com.atproto.label.subscribeLabels`, so that Ozone's labels reach the AppView in dev-env.
+
+- [#6196](https://github.com/bluesky-social/atproto/pull/6196) [`672f724`](https://github.com/bluesky-social/atproto/commit/672f7247b3036bd4021b11c9df727da0c4deb57c) Thanks [@rafaeleyng](https://github.com/rafaeleyng)! - Apply Ozone's takedowns in dev-env by polling its moderation events from the local dataplane, instead of having Ozone push them to the AppView.
+
+- [#6210](https://github.com/bluesky-social/atproto/pull/6210) [`526117a`](https://github.com/bluesky-social/atproto/commit/526117af0fba049bf19b2fc397212fa96bde4859) Thanks [@rafaeleyng](https://github.com/rafaeleyng)! - Add internal POST endpoints for profile and post views with shared moderation options, and contact import notifications.
+- Updated dependencies [[`994e3a2`](https://github.com/bluesky-social/atproto/commit/994e3a26e833b577a173b72ab6a3ddac0c9a7ba0)]:
+  - @atproto/lex-schema@0.4.3
+  - @atproto/xrpc-server@0.13.25
+  - @atproto/lex-client@0.7.6
+  - @atproto/lex-rpc@0.3.6
+  - @atproto/sync@0.4.40
+  - @atproto-labs/xrpc-utils@0.1.46
+
 ## 0.6.2
 
 ### Patch Changes
