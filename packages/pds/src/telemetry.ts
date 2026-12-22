@@ -28,6 +28,7 @@ export function* getKnownProxies(
   // (see defaultService() in pipethrough.ts)
   for (const [did, serviceId] of [
     [env.PDS_BSKY_APP_VIEW_DID, 'bsky_appview'],
+    [env.PDS_BSKY_CHAT_DID, 'bsky_chat'],
     [env.PDS_MOD_SERVICE_DID, 'atproto_labeler'],
     [env.PDS_REPORT_SERVICE_DID, 'atproto_labeler'],
   ]) {

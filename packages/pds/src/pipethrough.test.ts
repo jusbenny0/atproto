@@ -232,6 +232,52 @@ describe('buildProxyAgent hostname resolution', () => {
     ])
   })
 
+  it('does not report the requests it sends to a configured service', async () => {
+    using _stubs = stubLookups()
+    using requests = recordCreatedRequests()
+    await using stack = new AsyncDisposableStack()
+    const agent = stack.adopt(
+      buildProxyAgent(
+        { ...proxyConfig, disableSsrfProtection: false },
+        undefined,
+        [`${origin}/some/path`],
+      ),
+      (agent) => agent.close(),
+    )
+
+    await expect(
+      agent.request({ origin, path: '/', method: 'GET' }),
+    ).rejects.toThrow('Hostname resolved to non-unicast address')
+
+    expect(requests.created).toEqual([
+      ['/', false],
+      ['/', false],
+    ])
+  })
+
+  it('reports the requests it sends to other hosts than the configured services', async () => {
+    using _stubs = stubLookups()
+    using requests = recordCreatedRequests()
+    await using stack = new AsyncDisposableStack()
+    const agent = stack.adopt(
+      buildProxyAgent(
+        { ...proxyConfig, disableSsrfProtection: false },
+        undefined,
+        ['https://mod.example.com', 'https://report.example.com'],
+      ),
+      (agent) => agent.close(),
+    )
+
+    await expect(
+      agent.request({ origin, path: '/', method: 'GET' }),
+    ).rejects.toThrow('Hostname resolved to non-unicast address')
+
+    expect(requests.created).toEqual([
+      ['/', true],
+      ['/', true],
+    ])
+  })
+
   it('uses dns.lookup with useSystemDnsLookup', async () => {
     using stubs = stubLookups()
     await using stack = new AsyncDisposableStack()

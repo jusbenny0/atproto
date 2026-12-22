@@ -58,9 +58,14 @@ import {
  */
 export const safeSystemDnsLookup = createLimitedLookup()
 
+/**
+ * @param trustedUrls - The URLs of the services the operator configured, whose
+ * origins the agent does not report as untrusted destinations.
+ */
 export function buildProxyAgent(
   cfg: ProxyConfig,
   limiter?: ProxyLimiter,
+  trustedUrls: Iterable<string> = [],
 ): Dispatcher {
   const agent = new Agent({
     allowH2: cfg.allowHTTP2,
@@ -100,7 +105,7 @@ export function buildProxyAgent(
     // be reported.
     cfg.disableSsrfProtection
       ? noopInterceptor
-      : untrustedDestinationInterceptor,
+      : untrustedDestinationInterceptorExcept(trustedUrls),
     limiter ? limiterInterceptor(limiter) : noopInterceptor,
     cfg.maxRetries > 0
       ? interceptors.retry({
@@ -115,6 +120,29 @@ export function buildProxyAgent(
 // https://github.com/nodejs/undici/pull/5443
 const noopInterceptor: Dispatcher.DispatcherComposeInterceptor = (dispatch) =>
   dispatch
+
+/**
+ * Reports the requests dispatched to any origin but those of `trustedUrls` as
+ * sent to an untrusted destination.
+ */
+function untrustedDestinationInterceptorExcept(
+  trustedUrls: Iterable<string>,
+): Dispatcher.DispatcherComposeInterceptor {
+  const trustedOrigins = new Set(Array.from(trustedUrls, toOrigin))
+  if (!trustedOrigins.size) return untrustedDestinationInterceptor
+
+  return (dispatch) => {
+    const reported = untrustedDestinationInterceptor(dispatch)
+    return (opts, handler) =>
+      opts.origin != null && trustedOrigins.has(toOrigin(opts.origin))
+        ? dispatch(opts, handler)
+        : reported(opts, handler)
+  }
+}
+
+function toOrigin(url: string | URL): string {
+  return (url instanceof URL ? url : new URL(url)).origin
+}
 
 export const proxyHandler = (ctx: AppContext): CatchallHandler => {
   const performAuth = ctx.authVerifier.authorization<RpcPermissionMatch>({
