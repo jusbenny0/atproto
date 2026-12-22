@@ -10,6 +10,9 @@ describe('isValidUri', () => {
     'content-type:text/plan',
     'microsoft.windows.camera:thing',
     'did:plc:xyz',
+    'file:///etc/hosts',
+    'ni:///sha-256;AZJa97fjWRX4B3a91XoU6NzHamoXcfRE4PmniMp1-tE',
+    'ni://example.org/sha-256;AZJa97fjWRX4B3a91XoU6NzHamoXcfRE4PmniMp1-tE',
   ])('accepts %s', (uri) => {
     expect(isValidUri(uri)).toBe(true)
   })
